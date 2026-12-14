@@ -104,11 +104,10 @@ function play(text, status) {
       return
     }
 
-    status.textContent = 'Loading Kokoro male voice (' + voice.selectedOptions[0].textContent + ')…'
+    status.textContent = 'Preparing Kokoro voice · Part ' + (index + 1) + ' of ' + parts.length + ' (no time limit)…'
     try {
       worker ??= new Worker(workerURL, {type:'module'})
       worker.onerror = event => fail(event.message || 'Worker could not start')
-      timer = setTimeout(() => fail('Model loading or generation timed out after 120 seconds'), 120000)
       worker.onmessage = ({data}) => {
         if (id !== session) return
         clearTimeout(timer)
@@ -127,7 +126,7 @@ function play(text, status) {
           source.connect(context.destination)
           source.onended = finished
           source.start()
-          status.textContent = 'Playing ' + voice.selectedOptions[0].textContent
+          status.textContent = 'Playing ' + voice.selectedOptions[0].textContent + ' · Part ' + (index + 1) + ' of ' + parts.length
         } catch (error) {
           fail(error)
         }
