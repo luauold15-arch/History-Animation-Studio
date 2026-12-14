@@ -37,12 +37,16 @@ voice.onchange = speed.onchange = () => {
   } catch { /* Keep session preferences. */ }
 }
 
+// Larger sentence-aware chunks reduce repeated model-call overhead.
+// The next chunk is generated while the current chunk is playing.
 function chunks(text) {
   const result = []
-  while (text.length > 180) {
-    const prefix = text.slice(0, 180)
-    const end = Math.max(...['. ', '? ', '! ', '\\n'].map(mark => prefix.lastIndexOf(mark)))
-    const cut = end >= 0 ? end + 1 : prefix.lastIndexOf(' ') > 0 ? prefix.lastIndexOf(' ') : 180
+  const maxLength = 480
+  while (text.length > maxLength) {
+    const prefix = text.slice(0, maxLength)
+    const boundaries = ['. ', '? ', '! ', '\\n']
+    const end = Math.max(...boundaries.map(mark => prefix.lastIndexOf(mark)))
+    const cut = end >= 0 ? end + 1 : prefix.lastIndexOf(' ') > 0 ? prefix.lastIndexOf(' ') : maxLength
     result.push(text.slice(0, cut).trim())
     text = text.slice(cut).trimStart()
   }
@@ -83,57 +87,22 @@ function play(text, status) {
   function next() {
     if (id !== session) return
     if (index === parts.length) {
-      status.textContent = useDeviceVoice ? 'Device narration finished.' : 'Kokoro male narration finished.'
+      status.textContent = 'Device narration finished.'
       return
     }
 
-    if (useDeviceVoice) {
-      try {
-        const line = new SpeechSynthesisUtterance(parts[index])
-        line.lang = 'en-US'
-        line.rate = rate
-        line.onend = finished
-        line.onerror = event => {
-          if (id === session) status.textContent = 'Device speech error: ' + (event.error || 'unknown error')
-        }
-        status.textContent = 'Playing the selected device voice (this may be male or female).'
-        speechSynthesis.speak(line)
-      } catch (error) {
-        status.textContent = 'Device speech unavailable: ' + (error?.message || String(error))
-      }
-      return
-    }
-
-    status.textContent = 'Preparing Kokoro voice · Part ' + (index + 1) + ' of ' + parts.length + ' (no time limit)…'
     try {
-      worker ??= new Worker(workerURL, {type:'module'})
-      worker.onerror = event => fail(event.message || 'Worker could not start')
-      worker.onmessage = ({data}) => {
-        if (id !== session) return
-        clearTimeout(timer)
-        worker.onmessage = null
-        if (data.error) return fail(data.error)
-        try {
-          if (!data.audio || !data.audio.length || !data.sampling_rate) {
-            return fail('Kokoro returned empty or invalid audio data')
-          }
-          if (context.state !== 'running') return fail('Browser audio is suspended; tap Preview voice again')
-          const samples = data.audio instanceof Float32Array ? data.audio : new Float32Array(data.audio)
-          const buffer = context.createBuffer(1, samples.length, data.sampling_rate)
-          buffer.copyToChannel(samples, 0)
-          source = context.createBufferSource()
-          source.buffer = buffer
-          source.connect(context.destination)
-          source.onended = finished
-          source.start()
-          status.textContent = 'Playing ' + voice.selectedOptions[0].textContent + ' · Part ' + (index + 1) + ' of ' + parts.length
-        } catch (error) {
-          fail(error)
-        }
+      const line = new SpeechSynthesisUtterance(parts[index])
+      line.lang = 'en-US'
+      line.rate = rate
+      line.onend = finished
+      line.onerror = event => {
+        if (id === session) status.textContent = 'Device speech error: ' + (event.error || 'unknown error')
       }
-      worker.postMessage({text:parts[index], voice:selected, speed:rate})
+      status.textContent = 'Playing the selected device voice (this may be male or female).'
+      speechSynthesis.speak(line)
     } catch (error) {
-      fail(error)
+      status.textContent = 'Device speech unavailable: ' + (error?.message || String(error))
     }
   }
 
@@ -142,10 +111,76 @@ function play(text, status) {
     return
   }
 
+  // Kokoro uses a small playback queue. As soon as one part is ready,
+  // request the following part while the ready audio plays.
+  let generated = 0
+  let generating = false
+  let playing = false
+  const ready = []
+
+  function requestPart() {
+    if (id !== session || generating || generated >= parts.length) return
+    generating = true
+    status.textContent = 'Preparing Kokoro voice · Part ' + (generated + 1) + ' of ' + parts.length + '…'
+    try {
+      worker.postMessage({text:parts[generated], voice:selected, speed:rate})
+    } catch (error) {
+      fail(error)
+    }
+  }
+
+  function playReady() {
+    if (id !== session || playing) return
+    if (!ready.length) {
+      if (generated === parts.length && !generating) {
+        status.textContent = 'Kokoro male narration finished.'
+      } else {
+        status.textContent = 'Preparing next narration part…'
+      }
+      return
+    }
+
+    const item = ready.shift()
+    try {
+      if (!item.audio || !item.audio.length || !item.sampling_rate) {
+        return fail('Kokoro returned empty or invalid audio data')
+      }
+      if (context.state !== 'running') return fail('Browser audio is suspended; tap Preview voice again')
+      const samples = item.audio instanceof Float32Array ? item.audio : new Float32Array(item.audio)
+      const buffer = context.createBuffer(1, samples.length, item.sampling_rate)
+      buffer.copyToChannel(samples, 0)
+      source = context.createBufferSource()
+      source.buffer = buffer
+      source.connect(context.destination)
+      playing = true
+      source.onended = () => {
+        if (id !== session) return
+        source = null
+        playing = false
+        playReady()
+      }
+      source.start()
+      status.textContent = 'Playing ' + voice.selectedOptions[0].textContent + ' · Part ' + item.part + ' of ' + parts.length
+    } catch (error) {
+      fail(error)
+    }
+  }
+
   try {
+    worker = new Worker(workerURL, {type:'module'})
+    worker.onerror = event => fail(event.message || 'Worker could not start')
+    worker.onmessage = ({data}) => {
+      if (id !== session) return
+      generating = false
+      if (data.error) return fail(data.error)
+      ready.push({audio:data.audio, sampling_rate:data.sampling_rate, part:generated + 1})
+      generated++
+      requestPart()
+      playReady()
+    }
     context ??= new AudioContext()
     context.resume().then(() => {
-      if (id === session) next()
+      if (id === session) requestPart()
     }).catch(fail)
   } catch (error) {
     fail(error)
