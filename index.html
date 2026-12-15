@@ -1,7 +1,12 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>History Animation Studio</title><style>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231a2230'/%3E%3Cpath fill='%23e6b879' d='M7 6h5v8h8V6h5v20h-5v-8h-8v8H7z'/%3E%3C/svg%3E"><title>History Animation Studio</title><style>
 *{box-sizing:border-box}body{margin:0;background:#10141d;color:#eef1f6;font:16px system-ui,sans-serif}main{max-width:900px;margin:auto;padding:24px}header{border-bottom:1px solid #343d4b;padding:12px 0 24px}small{color:#e6b879}h1{font-size:clamp(28px,6vw,48px);margin:8px 0}p{line-height:1.6;color:#bfc8d6}section{background:#1a2230;border:1px solid #343d4b;border-radius:16px;padding:20px;margin:20px 0}label{display:block;margin:12px 0 6px}input,textarea,select,button{font:inherit;border-radius:8px;padding:12px}input,textarea,select{width:100%;background:#10141d;color:white;border:1px solid #536074}textarea{min-height:100px}button{background:#e6b879;color:#17191e;border:0;font-weight:700;cursor:pointer;margin:10px 6px 0 0}button:disabled{opacity:.5}article{border-top:1px solid #343d4b;padding:14px 0}.preview{aspect-ratio:16/9;display:grid;place-items:center;text-align:center;overflow:hidden;background:radial-gradient(ellipse,#66543b,#121923);border-radius:12px;padding:24px}.preview span{font-size:clamp(20px,5vw,40px);animation:zoom 8s ease-in-out infinite alternate}@keyframes zoom{from{transform:scale(.9)}to{transform:scale(1.08)}}@media(prefers-reduced-motion:reduce){.preview span{animation:none}}
 
+#dialogue{min-height:4.5em;padding:12px 0;line-height:1.45;color:#ffe1b7}
+.transport{display:flex;align-items:center;gap:12px;font-variant-numeric:tabular-nums}
+#playhead{padding:0;accent-color:#e6b879;margin:0;min-width:0;height:34px}
+#clock{white-space:nowrap}
+#rehearse summary{cursor:pointer;padding:16px 0 4px;color:#ced8e8}
 #cinema h2{margin:4px 0 16px}
 .meeting{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:9px;background:#272531}
 .meeting>*{position:absolute;width:100%;height:100%;inset:0}
@@ -28,19 +33,23 @@
 </section>
 <section id="studio" hidden><h2>Storyboard</h2><div id="scenes"></div><button id="save">Export storyboard JSON</button></section><section id="player" hidden><h2>Scene preview</h2><div class="preview"><span id="caption"></span></div><p id="narration"></p><button id="speak">Play English narration</button><button id="stop">Stop narration</button><p id="status" role="status"></p></section>
 <section id="cinema" aria-labelledby="cinema-title">
-  <small>DEMONSTRATION · 1944</small>
+  <small>THE LAST CARRIAGE · 1944</small>
   <h2 id="cinema-title">Animation Studio</h2>
   <div class="meeting" role="img" aria-label="An officer, a soldier and a diplomat confer in a lamplit meeting room">
     <canvas width="1280" height="720"></canvas>
     <svg viewBox="0 0 960 540"></svg>
     <canvas width="1280" height="720"></canvas>
   </div>
+  <div id="dialogue" aria-live="polite"></div>
+  <div class="transport"><input id="playhead" aria-label="Meeting time in seconds" type="range" min="0" max="54" step="0.05" value="0"><output id="clock"></output></div>
   <button id="film-play">Play</button><button id="film-pause" disabled>Pause</button><button id="film-reset">Restart</button>
+  <details id="rehearse"><summary>Rehearse a character</summary>
   <div class="casting">
     <label>Character<select id="cast"></select></label>
     <label>Expression<select id="emotion"></select></label>
     <label>Animation<select id="motion"></select></label>
   </div>
+  </details>
 </section>
 </main>
 <script type="module" src="./animation/studio.js"></script><script>

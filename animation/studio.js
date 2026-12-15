@@ -1,77 +1,133 @@
-import { character, costumes, faces, actions, pose } from './rig.js'
+import { build, roles, expressions, pose } from './rig.js'
+import { sample, duration, station, ease } from './timeline.js'
 import { room } from './room.js'
-
-const stage = document.querySelector('.meeting')
-const svg = stage.querySelector('svg')
-svg.setAttribute('stroke', '#251d29')
-svg.setAttribute('stroke-width', '2.6')
+const get = (id) => document.getElementById(id)
+const stage = document.querySelector('.meeting'),
+  svg = stage.querySelector('svg')
+svg.setAttribute('stroke', '#241f28')
 svg.setAttribute('stroke-linejoin', 'round')
 svg.setAttribute('stroke-linecap', 'round')
-const positions = [
-  [210, 477, 1.12, 1],
-  [474, 426, 0.94, 1],
-  [742, 477, 1.1, -1],
-]
-room(stage, positions)
-const actors = Object.keys(costumes).map((role, i) => {
-  const actor = character(role, ...positions[i])
-  svg.append(actor.root)
-  return {
-    ...actor,
-    emotion: ['Neutral', 'Worried', 'Surprised'][i],
-    motion: ['Point', 'Turn', 'Gesture'][i],
-    weights: {},
-    face: [],
-  }
-})
-svg.prepend(actors[1].root) // The soldier stands behind the speakers.
+room(stage, station)
+const actors = roles.map((role) => build(svg, role))
+const sheet = document.createElementNS(svg.namespaceURI, 'g')
+sheet.innerHTML = `<path fill="#f8e3b6" d="M-29 -37H29V36H-29Z"/>
+<text x="-23" y="-25" font-size="5" font-family="serif" stroke="none">PASSENGER LIST</text>
+<path stroke="#805c46" stroke-width=".65" d="M-24 -21H24M12 -21V29 ${Array.from({ length: 9 }, (_, i) => 'M-23 ' + (i * 5 - 15) + 'h46').join(' ')}"/>
+<g font-family="serif" font-size="3.5" fill="#4c4137" stroke="none">
+${['Ward A', 'Ward B', 'Ward C', 'Ward D', 'Ward E', 'Ward F', 'Ward G', 'Staff'].map((name, i) => `<text x="-20" y="${i * 5 - 11}">${name}</text><text x="16" y="${i * 5 - 11}">${[25, 32, 19, 28, 24, 34, 22, 28][i]}</text>`).join('')}</g>
+<text x="11" y="32" fill="#902e23" stroke="none" font-size="7">212</text>`
+svg.append(sheet)
+// Fingers overlap the edge of the page while the palms support it.
+for (const actor of actors) for (const side of [-1, 1]) svg.append(actor['hand' + side])
 function menu(id, items) {
-  const select = document.getElementById(id)
+  const select = get(id)
   items.forEach((item) => select.add(new Option(item, item)))
   return select
 }
-const cast = menu('cast', Object.keys(costumes))
-const emotion = menu('emotion', Object.keys(faces))
-const motion = menu('motion', actions)
-const selected = () => actors[cast.selectedIndex]
-cast.onchange = () => {
-  emotion.value = selected().emotion
-  motion.value = selected().motion
-}
-cast.onchange()
+const cast = menu('cast', roles)
+const emotion = menu('emotion', ['Directed', ...Object.keys(expressions)])
+const motion = menu('motion', ['Directed', 'Idle', 'Turn', 'Walk', 'Point', 'Gesture', 'Think', 'Nod'])
+const play = get('film-play'),
+  pause = get('film-pause'),
+  seek = get('playhead')
+const settings = roles.map(() => ({ emotion: 'Directed', motion: 'Directed', start: 0 }))
 let time = 0,
   frame,
   last
-function draw(blend) {
-  actors.forEach((actor, i) => {
-    const mix = (previous, target) =>
-      previous === undefined ? target : previous + (target - previous) * blend
-    for (const key of actions) actor.weights[key] = mix(actor.weights[key], Number(key === actor.motion))
-    faces[actor.emotion].forEach((value, j) => (actor.face[j] = mix(actor.face[j], value)))
-    pose(actor, time + i * 0.78, actor.weights, actor.face)
+function draw() {
+  const { cast: people, paper, camera, speech } = sample(time)
+  const rehearsal = get('rehearse').open
+  const active = rehearsal && settings.some((s) => s.motion !== 'Directed')
+  const [x, y, w, h] = active ? [0, 0, 960, 540] : camera
+  const box = [x, y, w, h].join(' ')
+  if (svg.getAttribute('viewBox') !== box) {
+    svg.setAttribute('viewBox', box)
+    for (const canvas of stage.querySelectorAll('canvas')) {
+      canvas.style.transformOrigin = '0 0'
+      canvas.style.transform = `translate(${(-100 * x) / w}%,${(-100 * y) / h}%) scale(${960 / w})`
+    }
+  }
+  sheet.setAttribute('transform', `translate(${paper})`)
+  sheet.style.display = active ? 'none' : ''
+  people.forEach((person, i) => {
+    const option = settings[i]
+    if (active) {
+      const u = Math.max(0, time - option.start)
+      const phase = ease(u / 0.85) - ease((u - 1.75) / 0.95)
+      const action = option.motion
+      const dir = person.dir
+      person = {
+        x: [275, 545, 741][i],
+        dir,
+        gaze: dir * (action === 'Turn' ? 1 - 1.85 * phase : 0.85),
+        pitch: 0,
+        mood: 'Neutral',
+        lip: 0,
+        beat: action === 'Gesture' ? phase : 0,
+        think: action === 'Think' ? phase : 0,
+        nod: action === 'Nod' ? phase : 0,
+        point: action === 'Point' ? phase : 0,
+      }
+      if (action === 'Walk') {
+        const a = ease(u),
+          b = ease(u - 1)
+        const start = person.x
+        person.x += dir * 55 * (a + b)
+        person.stride = {
+          origin: start,
+          feet: [dir * 110 * a, dir * 110 * b],
+          lift: [Math.sin(a * Math.PI), Math.sin(b * Math.PI)],
+          weight: 0,
+        }
+      }
+    }
+    if (rehearsal && option.emotion !== 'Directed') {
+      person.mood = option.emotion
+      person.intensity = 1
+    }
+    pose(actors[i], person, paper, i)
   })
-  const pan = Math.sin(time * 0.36)
-  svg.style.transform = `translateX(${pan * 0.7}%) scale(1.025)`
-  stage.firstElementChild.style.transform = `translateX(${pan * 0.35}%) scale(1.02)`
-  stage.lastElementChild.style.transform = `translateX(${pan * 1.3}%) scale(1.04)`
+  const message = active
+    ? 'Character rehearsal · Close the panel to return to the meeting.'
+    : speech.text
+      ? roles[speech.speaker] + ' — ' + speech.text
+      : time < 3.2
+        ? 'A fictional reconstruction · Civilian evacuation briefing, 1944'
+        : ''
+  if (get('dialogue').textContent !== message) get('dialogue').textContent = message
+  seek.value = time
+  get('clock').textContent = '0:' + String(Math.floor(time)).padStart(2, '0') + ' / 0:' + duration
 }
-for (const control of [emotion, motion])
-  control.onchange = () => {
-    selected()[control.id] = control.value
-    if (!frame) draw(1)
-  }
-const play = document.querySelector('#film-play'),
-  pause = document.querySelector('#film-pause')
+cast.onchange = () => {
+  const setting = settings[cast.selectedIndex]
+  emotion.value = setting.emotion
+  motion.value = setting.motion
+}
+emotion.onchange = () => {
+  settings[cast.selectedIndex].emotion = emotion.value
+  draw()
+}
+motion.onchange = () => {
+  if (time > duration - 3) time = 0
+  Object.assign(settings[cast.selectedIndex], { motion: motion.value, start: time - (frame ? 0 : 1) })
+  draw()
+}
+get('rehearse').ontoggle = draw
+seek.oninput = () => {
+  time = Number(seek.value)
+  draw()
+}
 function tick(now) {
-  const dt = Math.min(0.06, (now - last) / 1000)
-  if (dt >= 0.03) {
+  if (now - last >= 32) {
+    time = Math.min(duration, time + (now - last) / 1000)
     last = now
-    time += dt
-    draw(1 - Math.exp(-dt * 9))
+    draw()
   }
-  frame = requestAnimationFrame(tick)
+  if (time >= duration) pause.click()
+  else frame = requestAnimationFrame(tick)
 }
 play.onclick = () => {
+  if (time >= duration) time = 0
   last = performance.now()
   play.disabled = true
   pause.disabled = false
@@ -83,9 +139,13 @@ pause.onclick = () => {
   pause.disabled = true
   play.disabled = false
 }
-document.querySelector('#film-reset').onclick = () => {
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) pause.click()
+})
+get('film-reset').onclick = () => {
   time = 0
-  draw(1)
+  settings.forEach((s) => (s.start = 0))
+  draw()
   if (!frame) play.click()
 }
-draw(1)
+draw()

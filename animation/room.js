@@ -1,5 +1,5 @@
 // Paint both plates once. The camera moves them independently of the cast.
-export function room(stage, positions) {
+export function room(stage, [mx, my]) {
   const [back, front] = stage.querySelectorAll('canvas')
   let c = back.getContext('2d')
   c.scale(4 / 3, 4 / 3)
@@ -102,13 +102,45 @@ export function room(stage, positions) {
     c.restore()
   }
   box(0, 0, 960, 540, gradient(472, 45, 438, '#ffce7659'))
-  for (const [x, y] of positions) {
-    c.save()
-    c.translate(x, y)
-    c.scale(1, 0.18)
-    box(-144, -144, 288, 288, gradient(0, 0, 144, '#150e1ceb'))
-    c.restore()
-  }
+  c.setLineDash([])
+  c.strokeStyle = '#99372c'
+  c.lineWidth = 2
+  c.beginPath()
+  c.arc(mx, my, 7, 0, Math.PI * 2)
+  c.stroke()
+  box(mx - 2, my - 2, 4, 4, '#84271c')
+  c.fillStyle = '#30212a'
+  c.font = 'bold 9px serif'
+  c.fillText('STATION', mx - 43, my - 9)
+  // Upholstered side chair at the diplomat’s mark
+  poly(
+    '#251e26',
+    814,
+    349,
+    828,
+    213,
+    866,
+    212,
+    844,
+    354,
+    850,
+    449,
+    837,
+    449,
+    827,
+    352,
+    739,
+    352,
+    731,
+    449,
+    718,
+    449,
+    725,
+    340,
+  )
+  poly('#773939', 823, 335, 837, 224, 855, 224, 839, 335)
+  box(709, 335, 132, 16, '#40212a')
+  box(711, 334, 129, 6, '#aa6344')
   c = front.getContext('2d')
   c.scale(4 / 3, 4 / 3)
   poly('#271d28', -20, 421, 286, 421, 433, 540, -20, 540)

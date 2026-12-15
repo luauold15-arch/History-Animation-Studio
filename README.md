@@ -1,22 +1,31 @@
 # History-Animation-Studio
 Free AI historical documentary animation generator
 
-## Animation Studio · Phase 1
+## Animation Studio · Phase 2
 
-Scroll below the narrator and any open storyboard to the 1944 meeting room.
-Play starts the scene. Pause freezes it for editing. Restart returns to the
-opening time and resumes with your current choices. Each character keeps its
-own expression and motion until reload. These demo settings stay separate
-from storyboard JSON. The demo is silent and has no video export.
+*The Last Carriage* is a fictional 54-second evacuation briefing set in 1944.
+Play, pause, restart or drag the time slider. The film stops at the end.
+Dialogue is captioned. The film does not play audio or change storyboard data.
 
-- `animation/rig.js` defines the original SVG costumes, joint hierarchy and
-  poses. Use `character(role, x, floorY, scale, direction)` to create a rig.
-  Append its root to the scene SVG and call `pose` with elapsed seconds,
-  action weights and the four face values (brow angle factor, eye opening,
-  mouth curve and mouth opening).
-- `animation/room.js` draws two fixed-resolution Canvas 2D layers once.
-- `animation/studio.js` places the cast, blends pose changes and moves the
-  camera. Playback starts paused and targets at most about 30 updates per second.
+Open **Rehearse a character** to override expressions or try an action.
+An action switches the cast to a wide rehearsal view without the film’s props.
+Choose an action during playback to see it start, or while paused to inspect
+its pose. Restart replays chosen actions. Close the panel to restore direction.
+
+### Animation modules
+
+- `animation/timeline.js` samples the scene at an absolute time in seconds.
+  Each dialogue cue records start, end, cast index and caption. A future
+  narration player can supply elapsed seconds to `sample` and replace the
+  estimated vowel timing with alignment data. No audio clock is connected.
+- `animation/rig.js` builds the SVG cast. The pose solver uses two-link
+  inverse kinematics, with projected limb lengths for depth. The officer’s
+  fingertip and the painted station share one target. Both grips follow
+  the same sheet during the transfer.
+- `animation/room.js` paints fixed Canvas 2D layers once. Camera crops use
+  the same 960 × 540 coordinate system as the SVG.
+- `animation/studio.js` renders the cast, shared document, shot and captions.
+  Playback targets 30 updates per second and pauses when the tab is hidden.
 
 ### Preview and publish
 
@@ -29,8 +38,13 @@ including the entire `animation/` directory alongside `index.html` and
 
 ### Smoke checks
 
-1. Verify the frame stays 16:9 at desktop and narrow mobile widths.
-2. Play, pause and restart. Change each actor's expression and action,
-   then switch actors and check that selections persist.
-3. Build a storyboard, edit a title, check the preview and download JSON.
-   Verify that the edited title is present and the default speed is 0.90×.
+Run `node tests/meeting.mjs` with Node 24 to sample every frame at 30 fps
+and check camera bounds, speech, movement, pointing and paper contact.
+
+1. Check 16:9 framing on desktop and narrow mobile screens.
+2. Inspect the station at 6 seconds, walk at 16, standing at 24,
+   transfer at 36.3, reading at 39 and return to the chair at 45.
+3. Try the rehearsal controls, close the panel and confirm the film resumes
+   its directed poses. Check pause, restart and the stop at 54 seconds.
+4. Build a storyboard, edit a title, verify the preview and download JSON.
+   Check the edited title and the default narration speed of 0.90×.
