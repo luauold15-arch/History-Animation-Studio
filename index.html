@@ -24,6 +24,11 @@
 @media(max-width:520px){#hybrid{margin-inline:-16px;padding:12px}#hybrid button{padding:12px 9px}}
 #cel-pause,#cel-reset{background:#354359;color:white}
 @media(max-width:520px){#cinematic{margin-inline:-16px;padding:12px}#cinematic button{padding:12px 9px}}
+#illustrated canvas{display:block;width:100%;margin:auto;border-radius:8px;background:#141322}
+#illustrated canvas.tall{max-width:34vh}
+#illustrated select{width:auto}
+#illustrated input{padding:0;accent-color:#e6b879;height:32px}
+#illustrated figcaption{min-height:3em;padding-top:8px;color:#ffe1b7}
 </style></head><body><main><header><small>DOCUMENTARY WORKSPACE · PROTOTYPE</small><h1>History Animation Studio</h1><p>Plan a historical documentary, edit its scenes and preview animated title cards.</p></header><section><form id="form"><label for="topic">Historical topic</label><input id="topic" required maxlength="180" placeholder="The rise of the Abbasid Caliphate"><label for="count">Number of scenes</label><select id="count"><option>3</option><option selected>5</option><option>8</option></select><button>Build storyboard</button></form><p>This version uses editable templates, not AI-generated historical facts. Verify dates, sources and narration before publishing.</p></section><section aria-labelledby="voiceHeading">
 <h2 id="voiceHeading">Documentary narrator</h2>
 <label for="voice">English voice for all scenes</label>
@@ -87,7 +92,18 @@
  <label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="cel-baked" style="width:18px;height:18px;accent-color:#e6b879" disabled>Use pre-rendered playback</label>
  <small>For slower devices · 12 fps · Streams the Balanced scene as WebP frames</small>
 </section>
+<section id="illustrated" aria-labelledby="lantern-title">
+<small>PHASE 3 · ILLUSTRATED CINEMA</small>
+<h2 id="lantern-title">The Red Lantern</h2>
+<p>Fictional reconstruction · Bellwater, 1936 · 60 seconds · Silent</p>
+<figure style="margin:0"><canvas width="1280" height="720" aria-label="The Red Lantern illustrated film"></canvas><figcaption></figcaption></figure>
+<input id="lantern-time" type="range" min="0" max="60" value="0" step="0.01" aria-label="Film position in seconds">
+<output>0:00 / 1:00</output>
+<div><button id="lantern-play">Play</button><button id="lantern-pause" disabled>Pause</button><button id="lantern-restart">Restart</button>
+<select aria-label="Film framing"><option>16:9</option><option>9:16</option></select></div>
+</section>
 </main>
+<script type="module" src="./illustrated/studio.js"></script>
 <script type="module" src="./cinema/studio.js"></script>
 <script type="module" src="./hybrid/study.js"></script>
 <script type="module" src="./animation/studio.js"></script><script>
