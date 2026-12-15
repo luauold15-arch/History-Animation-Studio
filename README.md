@@ -70,3 +70,15 @@ See the [implementation and verification report](HYBRID.md) for the
 rendering model, measurements and constraints. Run `node tests/hybrid.mjs`
 and `node tests/meeting.mjs` with Node 24. Publish the entire `hybrid/`
 directory alongside the existing application.
+
+## Phase 2.7 · The Six O’Clock Train
+
+Open [the station scene](https://luauold15-arch.github.io/History-Animation-Studio/#cinematic)
+or scroll below the officer study. The new silent 24-second prototype
+uses WebGL 2. Select **Use pre-rendered playback** for slower devices.
+The player also selects the WebP frames if live rendering is unavailable.
+
+See [CINEMA.md](CINEMA.md) for decisions, tests, limitations and optional
+offline tools and [cinema/LICENSES.md](cinema/LICENSES.md) for source
+licenses. Publish the entire repository root including `cinema/`. No build
+step, account or external renderer is needed to view it.

@@ -22,6 +22,8 @@
 .study-tools{display:flex;gap:22px}
 .study-tools input{width:18px;height:18px;vertical-align:middle;accent-color:#e6b879}
 @media(max-width:520px){#hybrid{margin-inline:-16px;padding:12px}#hybrid button{padding:12px 9px}}
+#cel-pause,#cel-reset{background:#354359;color:white}
+@media(max-width:520px){#cinematic{margin-inline:-16px;padding:12px}#cinematic button{padding:12px 9px}}
 </style></head><body><main><header><small>DOCUMENTARY WORKSPACE · PROTOTYPE</small><h1>History Animation Studio</h1><p>Plan a historical documentary, edit its scenes and preview animated title cards.</p></header><section><form id="form"><label for="topic">Historical topic</label><input id="topic" required maxlength="180" placeholder="The rise of the Abbasid Caliphate"><label for="count">Number of scenes</label><select id="count"><option>3</option><option selected>5</option><option>8</option></select><button>Build storyboard</button></form><p>This version uses editable templates, not AI-generated historical facts. Verify dates, sources and narration before publishing.</p></section><section aria-labelledby="voiceHeading">
 <h2 id="voiceHeading">Documentary narrator</h2>
 <label for="voice">English voice for all scenes</label>
@@ -72,7 +74,21 @@
   </div>
   <div class="study-tools"><label><input type="checkbox" id="study-bones"> Skeleton</label><label><input type="checkbox" id="study-mesh"> Mesh</label></div>
 </section>
+<section id="cinematic" aria-labelledby="cel-title">
+ <small>PHASE 2.7 · OCTOBER 1944 · 24 SECONDS</small>
+ <h2 id="cel-title">The Six O’Clock Train</h2>
+ <canvas id="cel-stage" style="width:100%;aspect-ratio:16/9;display:block;border-radius:10px;background:#171c26" aria-label="A station officer receives a telegram about the relief train."></canvas>
+ <canvas id="cel-sheet" width="960" height="540" hidden style="width:100%;aspect-ratio:16/9;border-radius:10px;background:#171c26" aria-label="Pre-rendered station scene"></canvas>
+ <div id="cel-message" role="status">Preparing the 3D scene…</div>
+ <div class="transport"><input id="cel-time" style="padding:0;height:38px;accent-color:#e6b879;min-width:0" type="range" min="0" max="24" step=".01" value="0" disabled aria-label="Station scene time"><output id="cel-clock" style="white-space:nowrap;font-variant-numeric:tabular-nums">0.00 / 24 s</output></div>
+ <button id="cel-play" disabled>Play</button><button id="cel-pause" disabled>Pause</button><button id="cel-reset" disabled>Restart</button>
+ <label for="cel-quality">Rendering quality</label>
+ <select id="cel-quality" disabled><option>Mobile Performance</option><option selected>Balanced</option><option>Maximum Cinematic Quality</option></select>
+ <label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="cel-baked" style="width:18px;height:18px;accent-color:#e6b879" disabled>Use pre-rendered playback</label>
+ <small>For slower devices · 12 fps · Streams the Balanced scene as WebP frames</small>
+</section>
 </main>
+<script type="module" src="./cinema/studio.js"></script>
 <script type="module" src="./hybrid/study.js"></script>
 <script type="module" src="./animation/studio.js"></script><script>
 const $=id=>document.getElementById(id);let scenes=[],active=0,topic='';
