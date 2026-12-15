@@ -1,6 +1,14 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>History Animation Studio</title><style>
 *{box-sizing:border-box}body{margin:0;background:#10141d;color:#eef1f6;font:16px system-ui,sans-serif}main{max-width:900px;margin:auto;padding:24px}header{border-bottom:1px solid #343d4b;padding:12px 0 24px}small{color:#e6b879}h1{font-size:clamp(28px,6vw,48px);margin:8px 0}p{line-height:1.6;color:#bfc8d6}section{background:#1a2230;border:1px solid #343d4b;border-radius:16px;padding:20px;margin:20px 0}label{display:block;margin:12px 0 6px}input,textarea,select,button{font:inherit;border-radius:8px;padding:12px}input,textarea,select{width:100%;background:#10141d;color:white;border:1px solid #536074}textarea{min-height:100px}button{background:#e6b879;color:#17191e;border:0;font-weight:700;cursor:pointer;margin:10px 6px 0 0}button:disabled{opacity:.5}article{border-top:1px solid #343d4b;padding:14px 0}.preview{aspect-ratio:16/9;display:grid;place-items:center;text-align:center;overflow:hidden;background:radial-gradient(ellipse,#66543b,#121923);border-radius:12px;padding:24px}.preview span{font-size:clamp(20px,5vw,40px);animation:zoom 8s ease-in-out infinite alternate}@keyframes zoom{from{transform:scale(.9)}to{transform:scale(1.08)}}@media(prefers-reduced-motion:reduce){.preview span{animation:none}}
+
+#cinema h2{margin:4px 0 16px}
+.meeting{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:9px;background:#272531}
+.meeting>*{position:absolute;width:100%;height:100%;inset:0}
+.casting{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:0 12px}
+.casting select{display:block;margin-top:6px}
+#film-pause,#film-reset{background:#354359;color:white}
+@media(max-width:520px){#cinema{margin-inline:-16px;padding:12px}#cinema button{padding:12px 9px}}
 </style></head><body><main><header><small>DOCUMENTARY WORKSPACE · PROTOTYPE</small><h1>History Animation Studio</h1><p>Plan a historical documentary, edit its scenes and preview animated title cards.</p></header><section><form id="form"><label for="topic">Historical topic</label><input id="topic" required maxlength="180" placeholder="The rise of the Abbasid Caliphate"><label for="count">Number of scenes</label><select id="count"><option>3</option><option selected>5</option><option>8</option></select><button>Build storyboard</button></form><p>This version uses editable templates, not AI-generated historical facts. Verify dates, sources and narration before publishing.</p></section><section aria-labelledby="voiceHeading">
 <h2 id="voiceHeading">Documentary narrator</h2>
 <label for="voice">English voice for all scenes</label>
@@ -18,7 +26,24 @@
 <button id="stopPreview">Stop</button>
 <p id="previewStatus" role="status"></p>
 </section>
-<section id="studio" hidden><h2>Storyboard</h2><div id="scenes"></div><button id="save">Export storyboard JSON</button></section><section id="player" hidden><h2>Scene preview</h2><div class="preview"><span id="caption"></span></div><p id="narration"></p><button id="speak">Play English narration</button><button id="stop">Stop narration</button><p id="status" role="status"></p></section></main><script>
+<section id="studio" hidden><h2>Storyboard</h2><div id="scenes"></div><button id="save">Export storyboard JSON</button></section><section id="player" hidden><h2>Scene preview</h2><div class="preview"><span id="caption"></span></div><p id="narration"></p><button id="speak">Play English narration</button><button id="stop">Stop narration</button><p id="status" role="status"></p></section>
+<section id="cinema" aria-labelledby="cinema-title">
+  <small>DEMONSTRATION · 1944</small>
+  <h2 id="cinema-title">Animation Studio</h2>
+  <div class="meeting" role="img" aria-label="An officer, a soldier and a diplomat confer in a lamplit meeting room">
+    <canvas width="1280" height="720"></canvas>
+    <svg viewBox="0 0 960 540"></svg>
+    <canvas width="1280" height="720"></canvas>
+  </div>
+  <button id="film-play">Play</button><button id="film-pause" disabled>Pause</button><button id="film-reset">Restart</button>
+  <div class="casting">
+    <label>Character<select id="cast"></select></label>
+    <label>Expression<select id="emotion"></select></label>
+    <label>Animation<select id="motion"></select></label>
+  </div>
+</section>
+</main>
+<script type="module" src="./animation/studio.js"></script><script>
 const $=id=>document.getElementById(id);let scenes=[],active=0,topic='';
 const phases=['Opening hook','Historical context','Key people and places','Turning point','Consequences','Daily life','Historical evidence','Legacy'];
 $('form').addEventListener('submit',e=>{e.preventDefault();stopNarration();topic=$('topic').value.trim();if(!topic)return;const n=Number($('count').value);scenes=Array.from({length:n},(_,i)=>({title:(i===n-1?'Legacy':phases[i])+': '+topic,narration:'',visual:'',sources:''}));render();show(0);$('studio').hidden=false;});
