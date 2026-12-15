@@ -166,6 +166,13 @@ export function room(stage, [mx, my]) {
   box(0, 200, 400, 340, gradient(86, 372, 194, '#ffba5059'))
   poly('#251d2a', 790, 540, 814, 419, 852, 393, 980, 376, 980, 540)
   poly('#633438', 810, 540, 832, 425, 856, 408, 980, 391, 980, 540)
+  // Warm reflected light from the desk and cool window light from above.
+  const dusk = c.createLinearGradient(0, 0, 0, 480)
+  dusk.addColorStop(0, '#27365440')
+  dusk.addColorStop(0.48, '#ffe0a306')
+  dusk.addColorStop(1, '#170e2540')
+  box(0, 0, 960, 540, dusk)
+  box(0, 0, 960, 540, gradient(180, 310, 310, '#ffd08c23'))
   const vignette = c.createRadialGradient(480, 240, 215, 480, 240, 556)
   vignette.addColorStop(0, 'transparent')
   vignette.addColorStop(1, '#100c20ae')

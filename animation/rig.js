@@ -1,3 +1,4 @@
+import { face, torso, fingers, limb, add } from './anatomy.js'
 import { blend, station } from './timeline.js'
 // Measurements are stage units. Local +Y runs down each bone.
 const ink = '#241f28',
@@ -6,7 +7,7 @@ const ink = '#241f28',
 const path = (d, c = 'none', w = 1) => `<path d="${d}" fill="${c}" stroke-width="${w}"/>`
 const part = (name, art) => `<g data-part="${name}">${art}</g>`
 const pair = (fn) => [-1, 1].map(fn).join('')
-const mirror = (s, art) => `<g transform="scale(${s} 1)">${art}</g>`
+const line = (id, c = 'none', w = 1) => `<path data-part="${id}" fill="${c}" stroke-width="${w}"/>`
 const palettes = {
   Officer: ['#526874', '#253343', '#849597', '#df996a', '#a25740', '#59433b'],
   Soldier: ['#858359', '#434536', '#b4a573', '#a96042', '#6c372e', '#241e23'],
@@ -33,149 +34,139 @@ function portrait(role) {
     : officer
       ? path('M-21 -9L-32 -21Q-35 -28 2 -34Q29 -34 33 -24L22 -11Z', cloth) +
         path('M-21 -15Q0 -22 22 -15L21 -9H-20Z', dark) +
-        path('M-18 -11Q0 -15 21 -11L32 -7Q28 -3 12 -6Z', ink) +
         path('M-19 -13Q2 -10 21 -14M-5 -24L1 -21L8 -25L4 -18L0 -17Z', brass, 0.6)
       : path('M-21 -7L-22 -22L8 -31L22 -19L20 -10Q-2 -14 -21 -7Z', cloth) +
         path('M-21 -7L-21 -16L15 -24L21 -11Q-2 -14 -21 -7Z', dark) +
         path('M8 -19L12 -20L11 -16L8 -15Z', brass, 0.6)
   return part(
     'head',
-    path(
-      civilian
-        ? 'M-19 -10Q-19 -27 4 -24Q22 -22 18 1L16 17L6 26L-6 25L-17 15Z'
-        : 'M-18 -12Q-14 -28 8 -23Q20 -20 18 1L16 14L8 24L-5 24L-16 15Z',
-      skin,
-    ) +
-      path('M-18 -12L14 -11L-7 -7L-12 3L-6 10L-9 16L2 23L-5 23L-16 14Z', tan, 0) +
-      path('M14 -8L18 -7L17 8L13 15L15 5Z', '#ffe3a4', 0) +
-      path('M-10 16L-4 20L6 21L12 17L8 23L-5 23Z', tan, 0) +
-      path('M-18 -8L-12 -11L-15 7L-19 5Z', hair) +
-      part(
-        'ear',
-        path('M-16 1Q-24 -5 -20 7Q-19 12 -15 10', skin, 0.8) + path('M-19 3L-17 6L-18 8', 'none', 0.6),
-      ) +
-      part(
-        'features',
-        pair((s) =>
-          mirror(
-            s,
-            path('M2 -5L13 -6L11 1L4 3Z', tan, 0) +
-              part(
-                'eye' + s,
-                path('M3 0Q7 -3.4 11 -.4Q7 2.7 3 0Z', linen, 0.65) +
-                  part('pupil' + s, '<circle cx="7" cy="0" r="1.55" fill="#271e22" stroke="none"/>'),
-              ) +
-              part('brow' + s, path('M2 -4L3 -6L9 -7L13 -5L9 -5.5Z', hair, 0.45)) +
-              path('M5 3L10 2M7 9L10 14', 'none', 0.45) +
-              (civilian ? path('M1 -3Q7 -5 13 -3Q15 6 7 5Q2 5 1 -3Z', 'none', 0.9) : ''),
-          ),
+    part(
+      'skull',
+      line('jaw', skin) +
+        line('temple', tan, 0) +
+        line('beard', tan, 0) +
+        line('hairline', hair, 0.5) +
+        line('ear', skin, 0.7) +
+        line('farEar', skin, 0.7) +
+        part(
+          'face',
+          pair((s) =>
+            part(
+              'orbit' + s,
+              line('cheek' + s, tan, 0) +
+                line('lid' + s, linen, 0.68) +
+                part(
+                  'iris' + s,
+                  '<ellipse rx="1.52" ry="1.48" fill="#231d24" stroke="none"/><circle cx=".45" cy="-.55" r=".35" fill="#fff" stroke="none"/>',
+                ) +
+                line('brow' + s, hair, 0.5) +
+                line('lens' + s, 'none', 0.83),
+            ),
+          ) +
+            line('bridge', tan, 0.72) +
+            line('lips', '#60272a', 0.8) +
+            line('chin', 'none', 0.55) +
+            line('moustache', hair, 0.6),
         ) +
-          (civilian ? path('M-1 -2H1M-7 -10L4 -11', 'none', 0.6) : '') +
-          part('nose', path('M0 -3L4 7L0 8L-2 7', tan, 0.75)) +
-          (officer ? path('M-9 13L-6 9L0 8L6 9L9 13L1 11Z', hair, 0.6) : '') +
-          '<path data-part="mouth" fill="#562c2b" stroke-width=".8"/>' +
-          path('M-3 18L3 18', 'none', 0.6),
-      ) +
-      hat,
-  )
-}
-function jacket(role) {
-  const [cloth, dark, light, skin, tan] = palettes[role]
-  const civil = role === 'Diplomat'
-  return part(
-    'coat',
-    path('M-12 4L-13 -37H13L12 4Z', tan) +
-      path(
-        'M-12 -15L-45 -3L-39 42L-31 91L-39 145Q0 151 39 145L31 91L40 42L45 -3L13 -15L0 32Z',
-        cloth,
-        1.6,
-      ) +
-      path('M20 -10L41 -4L32 12L29 28L22 16L27 4Z', light, 0) +
-      path('M-43 -2L-27 10L-21 45L-9 61L-26 54L-13 77L-20 116L-10 147L-38 144L-30 90Z', dark, 0) +
-      path('M-14 -14L0 -6L14 -14L0 51Z', linen) +
-      path('M-6 -6L5 -6L2 1L6 27L0 50L-5 25L-2 1Z', '#793436') +
-      pair((s) =>
-        mirror(
-          s,
-          path('M13 -17L27 3L17 6L25 10L0 55Z', dark) +
-            path('M14 -14L23 2L17 4M6 39L21 11', 'none', 0.7) +
-            path('M12 113L32 109L32 116L13 121Z', cloth) +
-            (civil
-              ? ''
-              : path('M11 43H34L32 69L13 70ZM11 43L22 51L34 43M20 51V69', cloth) +
-                path('M23 -10L45 -4L42 1L22 -5Z', light)),
-        ),
-      ) +
-      path('M0 54V145M-30 85L-19 89M31 77L14 87') +
-      [60, 78, 99, 131]
-        .map((y) => `<circle cx="4" cy="${y}" r="2.2" fill="${civil ? ink : brass}"/>`)
-        .join('') +
-      (civil
-        ? path('M12 42L21 34L24 38L30 34L32 41Z', linen)
-        : path('M-33 87H33V98H-33Z', '#57362d') +
-          path('M-7 86H7V99H-7Z', brass) +
-          (role === 'Officer'
-            ? path('M12 32H34V39H12Z', '#ac4835') + path('M17 32H20V39H17ZM25 32H29V39H25Z', brass, 0)
-            : path('M-33 -6L32 87H20L-43 -2Z', '#70503b'))),
+        line('nape', hair) +
+        part('cap', hat) +
+        part(
+          'rearCap',
+          civilian
+            ? path('M-18 5Q-26 -8 -19 -20Q-8 -33 12 -26Q24 -22 18 4L11 16L3 14L-11 17Z', hair) +
+                path('M-14 -17Q0 -26 12 -17M-9 7L-6 13M14 -4L10 9', 'none', 0.65)
+            : path(
+                officer ? 'M-20 -8L-30 -23Q-2 -38 30 -23L20 -8Z' : 'M-20 -8L-21 -22L6 -30L21 -21L19 -8Z',
+                cloth,
+              ) + path('M-20 -15Q0 -11 20 -15V-7Q0 -3 -20 -7Z', dark),
+        ) +
+        line('visor', ink),
+    ),
   )
 }
 export function build(svg, role) {
   const [cloth, dark, light, skin, tan] = palettes[role]
+  const civil = role === 'Diplomat'
   const root = document.createElementNS(svg.namespaceURI, 'g')
   root.setAttribute('data-role', role)
+  const fabric = (id, c, shade, rim) =>
+    line(id + 'outline', c, 1.25) +
+    line(id + 'shade', shade, 0) +
+    line(id + 'rim', rim, 0) +
+    line(id + 'seam', 'none', 0.75) +
+    line(id + 'cuff', id.startsWith('arm') ? linen : dark, 0.7)
   root.innerHTML =
-    '<ellipse data-part="shadow" rx="82" ry="12" opacity=".45" fill="#1b1523" stroke="none"/>' +
+    '<ellipse data-part="shadow" rx="72" ry="9" opacity=".42" fill="#211829" stroke="none"/>' +
     pair(
       (s) =>
-        part(
-          'thigh' + s,
-          path('M-18 -9L19 -9L15 57L11 97H-13L-19 45Z', dark) + path('M8 8L14 42L5 89L8 48Z', cloth, 0),
-        ) +
-        part(
-          'shin' + s,
-          path('M-13 -4L11 -5L15 22L10 94H-10L-14 18Z', dark) +
-            path('M-11 2L6 7L-9 9M8 12L4 80M-9 78L7 84', 'none', 1.2),
-        ) +
+        fabric('leg' + s, dark, ink, cloth) +
         part(
           'shoe' + s,
-          path('M-11 -7H10L17 2Q35 4 32 12H-12Z', '#31252a') + path('M11 1L18 5L28 7', light, 0.3),
+          path('M-11 -7H10L17 2Q34 4 31 12H-12Z', '#31252a') + path('M11 1L18 5L28 7', light, 0.4),
         ),
     ) +
-    jacket(role) +
+    part(
+      'coat',
+      line('neck', tan) +
+        line('jacket', cloth, 1.5) +
+        line('collar', dark) +
+        line('fold', dark, 0) +
+        line('edge', light, 0) +
+        line('back') +
+        part(
+          'front',
+          line('shirt', linen) +
+            line('tie', '#783532') +
+            pair(
+              (s) =>
+                line('lapel' + s, dark) +
+                part(
+                  'pocket' + s,
+                  civil
+                    ? s === 1
+                      ? path('M-8 0L-3 -6L3 -3L7 -7L9 0Z', linen)
+                      : ''
+                    : path('M-10 0H10L9 23H-9ZM-10 1L0 7L10 1M0 7V22', cloth, 0.85) +
+                        (s === 1 && role === 'Officer'
+                          ? path('M-10 -10H10V-4H-10Z', '#b34b35') +
+                            path('M-6 -10H-3V-4H-6ZM2 -10H6V-4H2Z', brass, 0)
+                          : ''),
+                ),
+            ) +
+            line('stitch', 'none', 0.85) +
+            part('belt', civil ? '' : path('M-32 86H32V97H-32Z', '#55322b')) +
+            part(
+              'buttons',
+              [59, 76, 108, 130]
+                .map((y) => `<circle cx="1" cy="${y}" r="1.9" fill="${civil ? ink : brass}"/>`)
+                .join('') + (civil ? '' : path('M-6 85H6V98H-6Z', brass)),
+            ),
+        ) +
+        line('sidePanel', cloth) +
+        line('sideSeam'),
+    ) +
     portrait(role) +
     pair(
       (s) =>
         part(
-          'upper' + s,
-          path('M-13 1Q-9 -14 8 -9L15 -2L12 34L14 56L11 68H-12L-15 56L-12 37Z', cloth) +
-            path('M-13 3L-6 11L-7 48L3 56L-8 54L1 64H-11L-14 56Z', dark, 0) +
-            path('M-6 -7Q5 -11 13 0L9 19L9 3Z', light, 0),
-        ) +
-        part(
-          'lower' + s,
-          '<circle r="11" fill="' +
-            cloth +
-            '"/>' +
-            path('M-12 -3Q0 -8 12 -4L13 12L9 62H-10L-14 17Z', cloth) +
-            path('M-12 0L-4 12L-5 57L-9 58L-13 13Z', dark, 0) +
-            path('M-10 49H10V58H-10Z', dark) +
-            path('M5 51L8 52L7 55L4 54Z', brass, 0.45) +
-            path('M-8 60H8V64H-8Z', linen),
+          'sleeve' + s,
+          fabric('arm' + s, cloth, dark, light) +
+            line('yoke' + s, cloth, 0) +
+            line('trim' + s, role === 'Diplomat' ? dark : light, 0.7),
         ) +
         part(
           'hand' + s,
-          path('M-7 0H7L10 13L5 24L-4 23L-8 15Z', skin) +
-            part('index' + s, path('M4 11L5 30Q7 34 9 30V11', skin, 0.9)) +
-            path('M-6 2Q-12 9 -8 17L-4 11L0 8', tan, 0.8) +
-            path('M-4 20L-2 15M0 21L2 16', 'none', 0.7),
+          part(
+            'palmView' + s,
+            line('palm' + s, skin, 0.9) +
+              [0, 1, 2, 3].map((n) => line('digit' + n + s, skin, 0.65)).join('') +
+              line('thumb' + s, skin, 0.8),
+          ),
         ),
     )
   svg.append(root)
   return Object.fromEntries([...root.querySelectorAll('[data-part]')].map((el) => [el.dataset.part, el]))
 }
-
-const degrees = 180 / Math.PI
-const angle = ([x, y], [u, v]) => Math.atan2(x - u, v - y) * degrees
 // Two-link inverse kinematics. Clamp at full extension and use a fixed
 // bend side to avoid flipping the elbow when a target crosses the body.
 export function solve([x, y], [u, v], a, b, side) {
@@ -187,14 +178,25 @@ export function solve([x, y], [u, v], a, b, side) {
   const normal = side * Math.sqrt(Math.max(0, a * a - along * along))
   return [x + (dx * along - dy * normal) / len, y + (dy * along + dx * normal) / len]
 }
+
+// Positions are solved from the floor up. Shoulder pitch is independent of
+// pelvic rotation, so the actor can turn without dragging the planted feet.
 export function pose(parts, p, paper, i) {
-  const move = (id, [x, y], r = 0, sx = 1, sy = 1) => {
-    const el = parts[id]
-    const next = `translate(${x} ${y}) rotate(${r}) scale(${sx} ${sy})`
-    if (el.getAttribute('transform') !== next) el.setAttribute('transform', next)
+  const attr = (id, key, value) => {
+    const el = parts[id],
+      v = String(value)
+    if (el.getAttribute(key) !== v) el.setAttribute(key, v)
   }
-  const bone = (id, a, b, length) =>
-    move(id, a, angle(a, b), 1, Math.hypot(a[0] - b[0], a[1] - b[1]) / length)
+  const draw = (id, d, opacity = 1) => {
+    attr(id, 'd', d)
+    attr(id, 'opacity', opacity)
+  }
+  const move = (id, [x, y], angle = 0, sx = 1, sy = 1) =>
+    attr(id, 'transform', `translate(${x} ${y}) rotate(${angle}) scale(${sx} ${sy})`)
+  const fabric = (id, points, radii) => {
+    const shape = limb(...points, ...radii)
+    for (const key in shape) draw(id + key, shape[key])
+  }
   const {
     x,
     dir,
@@ -205,73 +207,135 @@ export function pose(parts, p, paper, i) {
     beat = 0,
     read = 0,
     reach = 0,
-    gaze,
     pitch,
     nod = 0,
     shift = 0,
+    turn = dir * 32,
+    yaw = p.gaze * 69,
   } = p
-  const step = stride ? stride.lift[0] - stride.lift[1] : 0
-  const hipY = 250 + 91 * sit + 4 * Math.abs(step)
-  const hipX = x + (stride?.weight || 0) + dir * (point * 4 + beat * 2)
-  const lean = dir * (point * 6 + beat * 2 + shift + think * 3 + read * 3 + Math.abs(step) * 3)
-  const rad = lean / degrees
-  const cx = hipX + 119 * Math.sin(rad),
-    cy = hipY - 119 * Math.cos(rad)
-  move('shadow', [x - 39 * sit, 448])
-  move('coat', [cx, cy], lean)
-  const head = [cx + 45 * Math.sin(rad) + gaze * 3, cy - 47 + nod * 4 + pitch * 0.12]
-  move('head', head, lean * 0.6 + dir * (pitch + nod * 13 + beat * 3))
-  move('features', [gaze * 6, pitch * 0.09], 0, 1 - Math.abs(gaze) * 0.14)
-  move('ear', [0, 0], 0, gaze > 0 ? 1 : -1)
-  parts.ear.style.opacity = Math.min(1, Math.abs(gaze) * 3)
-  move('nose', [0, 0], 0, gaze)
-  const [slant, lift, curve] = blend(expressions.Neutral, expressions[p.mood], p.intensity ?? 1)
-  parts.mouth.setAttribute('d', `M-6 14q6 ${curve - p.lip} 12 0q-6 ${curve + p.lip} -12 0Z`)
-  for (const s of [-1, 1]) {
-    move('eye' + s, [0, 0], 0, 1, p.blink ? 0.08 : 1 + lift * 0.1)
-    move('pupil' + s, [gaze * 1.85, pitch * 0.034])
-    move('brow' + s, [0, -lift * 0.65], s * slant * 6)
-    const k = s === -1 ? 0 : 1
-    const ankle = [
-      (stride ? (stride.origin ?? 620) + stride.feet[k] : x) + s * 23 + dir * 86 * sit,
-      436 - (stride ? stride.lift[k] * 17 : 0),
-    ]
-    const hip = [hipX + s * 17, hipY]
-    const knee = solve(hip, ankle, 94, 93, -dir)
-    bone('thigh' + s, hip, knee, 94)
-    bone('shin' + s, knee, ankle, 93)
-    move('shoe' + s, ankle, 0, dir)
-    const shoulder = [cx + s * 40, cy + s * 40 * Math.sin(rad)]
-    let wrist = [cx + s * (54 + step * 13), cy + 128 - 16 * Math.abs(step)]
-    let rotation = -s * 6
-    const speaking = s === dir
-    if (speaking) {
-      wrist = blend(wrist, [cx + s * 122, cy + 42], beat)
-      rotation -= s * 72 * beat
+  const swing = stride ? stride.lift[0] - stride.lift[1] : 0
+  const pelvic = p.weight ?? stride?.weight ?? 0
+  const hx = x + pelvic,
+    hy = 251 + 69 * sit + 3 * Math.abs(swing) + (2 * shift * (1 - sit)) / 20
+  const lean = dir * (point * 4 + think * 2 + beat * 2 + shift + read * 1.8) + swing * 1.7
+  const rad = (lean * Math.PI) / 180
+  const twist = (p.twist || 0) + swing * 3
+  const chest = [hx + 117 * Math.sin(rad) - twist, hy - 117 * Math.cos(rad) - (p.inhale || 0)]
+  const [cx, cy] = chest
+  const head = [
+    cx + 40 * Math.sin(rad) + Math.sin((yaw * Math.PI) / 180) * 5,
+    cy - 43 + nod * 2 + pitch * 0.1,
+  ]
+  move('shadow', [p.base ?? x, 448])
+  move('coat', chest, lean)
+  torso(draw, move, { turn, twist }, roles[i])
+  move('head', head, lean * 0.22 + dir * (pitch * 0.42 + nod * 8), 1.04, 1.04)
+  face(
+    draw,
+    move,
+    {
+      ...p,
+      yaw,
+      round: p.round || 0,
+      squint: p.squint || 0,
+      blink: p.blink || 0,
+      emotion: blend(expressions.Neutral, expressions[p.mood], p.intensity ?? 1),
+    },
+    roles[i],
+  )
+  const legs = [],
+    arms = []
+  const profile = Math.abs(Math.sin((turn * Math.PI) / 180))
+  const far = turn > 0 ? 1 : -1
+  // Keep the far sleeve behind the chest at profile; bring it forward for a reach.
+  if (parts.coat.parentNode) {
+    const root = parts.coat.parentNode
+    for (const s of [-1, 1]) {
+      const arm = parts['sleeve' + s]
+      const behind = s === far && profile > 0.85 && !point && !think && !beat && !p.grips
+      if (behind && arm.nextSibling !== parts.coat) root.insertBefore(arm, parts.coat)
+      else if (!behind && arm.nextSibling === parts.coat) root.append(arm)
     }
-    if (s === dir) {
-      wrist = blend(wrist, [head[0] + dir * 11, head[1] + 47], think)
-      rotation = rotation * (1 - think) - dir * 163 * think
-    }
-    const grip = i === 1 ? (s === 1 ? reach : read) : i === 2 ? (s === -1 ? reach : read) : 0
-    if (grip) {
-      const side = s * (2 * read - 1)
-      wrist = blend(wrist, [paper[0] + side * 32, paper[1] + 17], grip)
-      rotation = rotation * (1 - grip) + (s * 180 - side * 29) * grip
-    }
-    const aim = s === dir ? point : 0
-    wrist = blend(wrist, i === 0 ? [station[0] - 32, station[1] + 7] : [cx + dir * 127, cy + 20], aim)
-    rotation = rotation * (1 - aim) - dir * 90 * aim
-    // Project the bend into depth as the hand moves from the chest to a reach.
-    const outward = s * (wrist[0] - shoulder[0])
-    const bend = Math.max(-1, Math.min(1, (outward - 18) / 22))
-    const elbow = solve(shoulder, wrist, 66, 64, s * bend)
-    // Reading draws both upper arms in, forearms angled toward the viewer.
-    elbow[0] -= s * 25 * read * grip
-    elbow[1] += 20 * read * grip
-    bone('upper' + s, shoulder, elbow, 66)
-    bone('lower' + s, elbow, wrist, 64)
-    move('hand' + s, wrist, rotation)
-    move('index' + s, [0, 0], 0, 1, 0.64 + 0.36 * aim)
   }
+  for (const s of [-1, 1]) {
+    const k = s < 0 ? 0 : 1
+    const lift = stride?.lift[k] || 0
+    const stance = p.stance ?? 19
+    const ankle = [
+      (stride ? (stride.origin ?? 620) + stride.feet[k] : (p.base ?? x)) + s * stance,
+      436 - lift * 22,
+    ]
+    const hip = [hx + s * (stance - 3), hy + s * pelvic * 0.13]
+    const knee = solve(hip, ankle, 96, 96, -dir * (0.34 + 0.63 * sit + 0.33 * lift))
+    fabric('leg' + s, [hip, knee, ankle], [18, 13, 10])
+    move('shoe' + s, ankle, dir * lift * 10, p.rear ? -s * 0.65 : dir)
+    if (p.rear) attr('leg' + s + 'seam', 'd', '')
+    legs.push({ hip, knee, ankle, lift })
+    const grip = p.grips?.[k]
+    const aim = s === dir ? point : 0,
+      ponder = s === dir ? think : 0
+    const gesture = s === dir ? beat : 0
+    const shoulder = [
+      cx + s * (38 - 25 * profile ** 3) + s * aim * 6,
+      cy + s * 36 * Math.sin(rad) - aim * 5 - gesture * 2 + s * swing * 2,
+    ]
+    const rest = blend(
+      [cx + s * (50 - 15 * profile ** 4) + swing * 18, cy + 124 - 11 * Math.abs(swing)],
+      [hx + (s === -1 ? -68 : 20), hy - 19],
+      sit,
+    )
+
+    let wrist = blend(rest, [cx + s * 100, cy + 52 - gesture * 23], gesture)
+    let rotation = -s * (5 + gesture * 86) + sit * (s === -1 ? 72 : 29)
+    wrist = blend(wrist, [head[0] + dir * 12, head[1] + 45], ponder)
+    rotation = rotation * (1 - ponder) - dir * 159 * ponder
+    if (grip) {
+      wrist = blend(wrist, grip.wrist, grip.amount)
+      rotation = rotation * (1 - grip.amount) + grip.angle * grip.amount
+    }
+    if (aim) {
+      const target = p.target ?? (i === 0 ? station : [cx + dir * 150, cy + 13])
+      wrist = blend(wrist, [target[0] - dir * 32, target[1] + 7], aim)
+      wrist[1] -= 27 * Math.sin(Math.PI * aim)
+      rotation = rotation * (1 - aim) - dir * 90 * aim
+    }
+    const outward = s * (wrist[0] - shoulder[0])
+    const bend = Math.tanh((outward - 22) / 24)
+    const elbow = solve(shoulder, wrist, 67, 65, s * bend)
+    if (ponder) {
+      const relaxed = solve(
+        shoulder,
+        rest,
+        67,
+        65,
+        s * Math.tanh((s * (rest[0] - shoulder[0]) - 22) / 24),
+      )
+      const guided = blend(relaxed, [cx + s * 48, cy + 56], ponder)
+      elbow[0] = guided[0]
+      elbow[1] = guided[1]
+    }
+    const tuck = (grip?.amount || 0) * read
+    elbow[0] -= s * 26 * tuck
+    elbow[1] += 18 * tuck
+    fabric('arm' + s, [shoulder, elbow, wrist], [14, 12, 8])
+    // Overlap the sleeve cap with the sloping shoulder and epaulette.
+    const [ax, ay] = shoulder
+    const collar = [cx + s * 13, cy - 14 + s * 13 * Math.sin(rad)]
+    const outer = [ax + s * 10, ay - 7]
+    draw('yoke' + s, `M${collar} Q${ax} ${ay - 16} ${outer} L${ax} ${ay + 9}L${ax - s * 12} ${ay + 13}Z`)
+    draw(
+      'trim' + s,
+      `M${collar}Q${ax} ${ay - 16} ${outer}L${outer[0] - s * 5} ${ay - 4}L${collar[0] + s * 4} ${collar[1] + 5}Z`,
+    )
+    move('hand' + s, wrist, rotation)
+    move('palmView' + s, [0, 0], 0, s)
+    fingers(
+      (id, d) => draw(id + s, d),
+      aim + ponder * 0.36,
+      grip?.curl || 0,
+      gesture * 0.82 + (grip?.open || 0),
+    )
+    arms.push({ shoulder, elbow, wrist })
+  }
+  return { legs, arms, head, chest }
 }

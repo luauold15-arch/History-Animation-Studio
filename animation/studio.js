@@ -1,5 +1,6 @@
 import { build, roles, expressions, pose } from './rig.js'
 import { sample, duration, station, ease } from './timeline.js'
+import { strideAt } from './blocking.js'
 import { room } from './room.js'
 const get = (id) => document.getElementById(id)
 const stage = document.querySelector('.meeting'),
@@ -16,6 +17,9 @@ sheet.innerHTML = `<path fill="#f8e3b6" d="M-29 -37H29V36H-29Z"/>
 <g font-family="serif" font-size="3.5" fill="#4c4137" stroke="none">
 ${['Ward A', 'Ward B', 'Ward C', 'Ward D', 'Ward E', 'Ward F', 'Ward G', 'Staff'].map((name, i) => `<text x="-20" y="${i * 5 - 11}">${name}</text><text x="16" y="${i * 5 - 11}">${[25, 32, 19, 28, 24, 34, 22, 28][i]}</text>`).join('')}</g>
 <text x="11" y="32" fill="#902e23" stroke="none" font-size="7">212</text>`
+const printing = document.createElementNS(svg.namespaceURI, 'g')
+while (sheet.children.length > 1) printing.append(sheet.children[1])
+sheet.append(printing)
 svg.append(sheet)
 // Fingers overlap the edge of the page while the palms support it.
 for (const actor of actors) for (const side of [-1, 1]) svg.append(actor['hand' + side])
@@ -25,19 +29,26 @@ function menu(id, items) {
   return select
 }
 const cast = menu('cast', roles)
+const view = menu('view-angle', ['Directed', 'Front', 'Three-quarter', 'Side', 'Rear'])
 const emotion = menu('emotion', ['Directed', ...Object.keys(expressions)])
 const motion = menu('motion', ['Directed', 'Idle', 'Turn', 'Walk', 'Point', 'Gesture', 'Think', 'Nod'])
 const play = get('film-play'),
   pause = get('film-pause'),
   seek = get('playhead')
-const settings = roles.map(() => ({ emotion: 'Directed', motion: 'Directed', start: 0 }))
+const settings = roles.map(() => ({
+  view: 'Directed',
+  emotion: 'Directed',
+  motion: 'Directed',
+  start: 0,
+}))
+const previousPose = []
 let time = 0,
   frame,
   last
 function draw() {
-  const { cast: people, paper, camera, speech } = sample(time)
+  const { cast: people, paper, sheet: page, camera, speech } = sample(time)
   const rehearsal = get('rehearse').open
-  const active = rehearsal && settings.some((s) => s.motion !== 'Directed')
+  const active = rehearsal && settings.some((s) => s.view !== 'Directed' || s.motion !== 'Directed')
   const [x, y, w, h] = active ? [0, 0, 960, 540] : camera
   const box = [x, y, w, h].join(' ')
   if (svg.getAttribute('viewBox') !== box) {
@@ -47,7 +58,8 @@ function draw() {
       canvas.style.transform = `translate(${(-100 * x) / w}%,${(-100 * y) / h}%) scale(${960 / w})`
     }
   }
-  sheet.setAttribute('transform', `translate(${paper})`)
+  sheet.setAttribute('transform', `matrix(${page.matrix})`)
+  printing.style.opacity = page.width > 0 ? '1' : '.075'
   sheet.style.display = active ? 'none' : ''
   people.forEach((person, i) => {
     const option = settings[i]
@@ -68,24 +80,28 @@ function draw() {
         nod: action === 'Nod' ? phase : 0,
         point: action === 'Point' ? phase : 0,
       }
+      if (option.view !== 'Directed') {
+        person.turn = person.yaw =
+          dir * [0, 0, 44, 85, 180][[...view.options].findIndex((o) => o.value === option.view)]
+        person.gaze = person.yaw / 90
+        person.stance = option.view === 'Side' ? 8 : 19
+        person.rear = option.view === 'Rear'
+      } else person.turn = person.gaze * 56
       if (action === 'Walk') {
-        const a = ease(u),
-          b = ease(u - 1)
-        const start = person.x
-        person.x += dir * 55 * (a + b)
-        person.stride = {
-          origin: start,
-          feet: [dir * 110 * a, dir * 110 * b],
-          lift: [Math.sin(a * Math.PI), Math.sin(b * Math.PI)],
-          weight: 0,
-        }
+        person.stride = strideAt(u, 0, person.x, dir * 78)
+        person.x = person.stride.x
       }
     }
     if (rehearsal && option.emotion !== 'Directed') {
       person.mood = option.emotion
       person.intensity = 1
     }
-    pose(actors[i], person, paper, i)
+    // Holds are frequent. Skip the entire SVG subtree for still actors.
+    const key = JSON.stringify(person)
+    if (previousPose[i] !== key) {
+      pose(actors[i], person, paper, i)
+      previousPose[i] = key
+    }
   })
   const message = active
     ? 'Character rehearsal · Close the panel to return to the meeting.'
@@ -100,8 +116,13 @@ function draw() {
 }
 cast.onchange = () => {
   const setting = settings[cast.selectedIndex]
+  view.value = setting.view
   emotion.value = setting.emotion
   motion.value = setting.motion
+}
+view.onchange = () => {
+  settings[cast.selectedIndex].view = view.value
+  draw()
 }
 emotion.onchange = () => {
   settings[cast.selectedIndex].emotion = emotion.value

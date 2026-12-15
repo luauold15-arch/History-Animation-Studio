@@ -1,14 +1,15 @@
 # History-Animation-Studio
 Free AI historical documentary animation generator
 
-## Animation Studio · Phase 2
+## Animation Studio · Phase 2.5
 
 *The Last Carriage* is a fictional 54-second evacuation briefing set in 1944.
 Play, pause, restart or drag the time slider. The film stops at the end.
 Dialogue is captioned. The film does not play audio or change storyboard data.
 
 Open **Rehearse a character** to override expressions or try an action.
-An action switches the cast to a wide rehearsal view without the film’s props.
+The View selector exposes front, three-quarter, side and rear poses.
+Choosing an action or a view switches the cast to a wide rehearsal view without the film’s props.
 Choose an action during playback to see it start, or while paused to inspect
 its pose. Restart replays chosen actions. Close the panel to restore direction.
 
@@ -18,6 +19,12 @@ its pose. Restart replays chosen actions. Close the panel to restore direction.
   Each dialogue cue records start, end, cast index and caption. A future
   narration player can supply elapsed seconds to `sample` and replace the
   estimated vowel timing with alignment data. No audio clock is connected.
+- `animation/blocking.js` sequences eye, neck and chest turns from attention
+  cues. It supplies foot placements and projects both grips from one page
+  transform. The viewer sees the back of the list while the actors read it.
+- `animation/anatomy.js` draws each sleeve and trouser leg as one contour.
+  It also builds facial landmarks, jacket seams and finger shapes from pose
+  parameters. Views are projected illustrations with a separate rear pose.
 - `animation/rig.js` builds the SVG cast. The pose solver uses two-link
   inverse kinematics, with projected limb lengths for depth. The officer’s
   fingertip and the painted station share one target. Both grips follow
@@ -39,11 +46,13 @@ including the entire `animation/` directory alongside `index.html` and
 ### Smoke checks
 
 Run `node tests/meeting.mjs` with Node 24 to sample every frame at 30 fps
-and check camera bounds, speech, movement, pointing and paper contact.
+and check camera bounds, speech, joint displacement, stationary feet, seated
+pelvis height, eyelids, brow changes, pointing and palm contact. These checks
+measure geometry. Review playback as well to evaluate acting and silhouettes.
 
 1. Check 16:9 framing on desktop and narrow mobile screens.
 2. Inspect the station at 6 seconds, walk at 16, standing at 24,
-   transfer at 36.3, reading at 39 and return to the chair at 45.
+   transfer at 36.3, reading at 39 and return to the chair at 44.4.
 3. Try the rehearsal controls, close the panel and confirm the film resumes
    its directed poses. Check pause, restart and the stop at 54 seconds.
 4. Build a storyboard, edit a title, verify the preview and download JSON.
