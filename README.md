@@ -57,3 +57,16 @@ measure geometry. Review playback as well to evaluate acting and silhouettes.
    its directed poses. Check pause, restart and the stop at 54 seconds.
 4. Build a storyboard, edit a title, verify the preview and download JSON.
    Check the edited title and the default narration speed of 0.90×.
+
+## Phase 2.6 · Hybrid officer prototype
+
+Scroll below the 54-second meeting for a separate 15-second Canvas study.
+Use the timeline to inspect contact at 8.1 seconds. Try quarter speed for
+the eye shift and turn at 2–3 seconds. Character view pauses the scene
+and shows a standing turnaround. Play or scrub to resume the directed
+sequence. Skeleton and Mesh are independent and initially off.
+
+See the [implementation and verification report](HYBRID.md) for the
+rendering model, measurements and constraints. Run `node tests/hybrid.mjs`
+and `node tests/meeting.mjs` with Node 24. Publish the entire `hybrid/`
+directory alongside the existing application.

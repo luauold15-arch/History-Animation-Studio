@@ -14,6 +14,14 @@
 .casting select{display:block;margin-top:6px}
 #film-pause,#film-reset{background:#354359;color:white}
 @media(max-width:520px){#cinema{margin-inline:-16px;padding:12px}#cinema button{padding:12px 9px}}
+#study{width:100%;aspect-ratio:16/9;display:block;border-radius:10px;background:#202333}
+#hybrid h2{margin:4px 0 16px}
+#study-time{accent-color:#e6b879;min-width:0;padding:0;height:40px}
+#study-clock{font-variant-numeric:tabular-nums;white-space:nowrap}
+#study-pause,#study-reset{background:#354359;color:white}
+.study-tools{display:flex;gap:22px}
+.study-tools input{width:18px;height:18px;vertical-align:middle;accent-color:#e6b879}
+@media(max-width:520px){#hybrid{margin-inline:-16px;padding:12px}#hybrid button{padding:12px 9px}}
 </style></head><body><main><header><small>DOCUMENTARY WORKSPACE · PROTOTYPE</small><h1>History Animation Studio</h1><p>Plan a historical documentary, edit its scenes and preview animated title cards.</p></header><section><form id="form"><label for="topic">Historical topic</label><input id="topic" required maxlength="180" placeholder="The rise of the Abbasid Caliphate"><label for="count">Number of scenes</label><select id="count"><option>3</option><option selected>5</option><option>8</option></select><button>Build storyboard</button></form><p>This version uses editable templates, not AI-generated historical facts. Verify dates, sources and narration before publishing.</p></section><section aria-labelledby="voiceHeading">
 <h2 id="voiceHeading">Documentary narrator</h2>
 <label for="voice">English voice for all scenes</label>
@@ -52,7 +60,20 @@
   </div>
   </details>
 </section>
+<section id="hybrid" aria-labelledby="hybrid-title">
+  <small>PHASE 2.6 · OFFICER STUDY · 15 SECONDS</small>
+  <h2 id="hybrid-title">Hybrid Animation Prototype</h2>
+  <canvas id="study" width="960" height="540" role="img" aria-label="An officer notices a dispatch, walks to his desk and reads it."></canvas>
+  <div class="transport"><input id="study-time" type="range" min="0" max="15" step=".01" value="0" aria-label="Prototype time in seconds"><output id="study-clock">0.00 / 15 s</output></div>
+  <button id="study-play">Play</button><button id="study-pause" disabled>Pause</button><button id="study-reset">Restart</button>
+  <div class="casting">
+    <label>Playback speed<select id="study-speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option selected value="1">1×</option><option value="1.5">1.5×</option></select></label>
+    <label>Character view<select id="study-view"></select></label>
+  </div>
+  <div class="study-tools"><label><input type="checkbox" id="study-bones"> Skeleton</label><label><input type="checkbox" id="study-mesh"> Mesh</label></div>
+</section>
 </main>
+<script type="module" src="./hybrid/study.js"></script>
 <script type="module" src="./animation/studio.js"></script><script>
 const $=id=>document.getElementById(id);let scenes=[],active=0,topic='';
 const phases=['Opening hook','Historical context','Key people and places','Turning point','Consequences','Daily life','Historical evidence','Legacy'];
