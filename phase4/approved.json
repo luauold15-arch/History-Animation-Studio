@@ -1,0 +1,20 @@
+{
+  "cast": {
+    "model": "art/courier.png",
+    "heightCm": 164,
+    "build": "slim, six heads high",
+    "face": "tapered jaw, oval white eyes, dark brown pupils, curved thick brows, short upturned nose, small straight mouth, peach skin with hatched cheeks, brown fringe, clean shaven",
+    "wardrobe": "brown flat cap, cocoa wool suit, pale collar, leather satchel",
+    "palette": [
+      "#61412d",
+      "#37231b",
+      "#f4a369"
+    ]
+  },
+  "assets": {
+    "art/courier.png": "db9f590aa0d21b65ab29cf088afbd29b00cf7c5f24a6522ad2513906e719f4a4",
+    "art/platform.png": "956f4a8144019612d6cb18d4afab2e220ee224da9aea1db9d82a4f4a26eb4b61",
+    "art/room.png": "8de7a45d2ebeeb258e36ffa48b3ec6055be39fb124c97f2c2ac07ab37ff8e4b7",
+    "art/street.png": "d01729c417e281e8a9905e2eb3c33c03364d5c5f716751a9700786a02eae039a"
+  }
+}

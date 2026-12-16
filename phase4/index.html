@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Priority Order • History Animation Studio</title>
+<style>
+*{box-sizing:border-box}body{background:#151719;color:#f9edd7;font:16px/1.55 system-ui;margin:0 auto;padding:4vw;max-width:1090px}
+header,nav{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header,small{font:600 12px system-ui;letter-spacing:.12em;text-transform:uppercase;color:#eab779}
+a{color:#efc998;text-underline-offset:4px}
+h1,h2{font:normal clamp(36px,6vw,77px)/1.05 Georgia;margin:32px 0 14px}
+h2{font-size:32px}p{color:#cfc7bb;max-width:68ch}
+video,img{display:block;width:100%;background:#080808}video{aspect-ratio:16/9;margin-top:28px}
+nav{margin:12px 0 30px}button{flex:1;min-width:110px;text-align:left;padding:14px;border:1px solid #53483c;background:#211f1e;color:inherit;font:inherit;cursor:pointer}
+button[aria-current=true]{border-color:#eab779;background:#372d22}
+details{padding:15px 0;border-top:1px solid #48433e}summary{cursor:pointer}img{margin-top:20px}
+@media(max-width:530px){nav{gap:4px}button{font-size:13px;min-width:85px;padding:8px}small{display:block;margin-bottom:6px}}
+</style>
+<header><a href="../">← Studio</a> Phase 04 &nbsp; / &nbsp; Illustrated short</header>
+<h1>The Priority Order</h1>
+<p>Winter, 1917. Two trains need the same stretch of track. A fictional reconstruction of wartime railway logistics.</p>
+<video playsinline controls preload="metadata" poster="street.jpg" src="film.mp4"><track kind="captions" label="English" srclang="en" src="film.vtt"></video>
+<nav aria-label="Chapters"></nav>
+<p><a href="portrait.mp4">Watch portrait cut · 30 fps</a></p><p>George · 0.90× &nbsp; / &nbsp; 1080p · 24 fps &nbsp; / &nbsp; <a href="film.mp4" download>Save film</a></p>
+<h2>From script to screen</h2>
+<p>Open each scene to read the narration and inspect the three replacement drawings used for its performance.</p>
+<section></section>
+<details><summary>Courier model sheet</summary><img loading="lazy" src="art/courier.png" alt="Courier turnaround, expressions, hands and poses"></details>
+<p><a href="story.json" download>Script JSON</a> · <a href="production.json" download>Shot settings</a> · <a href="https://github.com/luauold15-arch/History-Animation-Studio/tree/main/phase4">Production notes</a></p>
+<script type="module">
+const video=document.querySelector('video')
+const [story,chapters]=await Promise.all(['story','film'].map(async name=>(await fetch(name+'.json')).json()))
+const buttons=chapters.map(({title,time,id},i)=>{
+ const b=document.createElement('button')
+ const label=new Date(time*1000).toISOString().slice(14,19)
+ b.innerHTML='<small>'+label+'</small> '+title
+ b.onclick=()=>{video.currentTime=time;video.play()}
+ document.querySelector('nav').append(b)
+ const panel=document.createElement('details')
+ panel.innerHTML='<summary>'+title+'</summary><p></p><img loading="lazy" src="art/'+id+'.png" alt="Three poses for '+title+'">'
+ panel.querySelector('p').textContent=story[i].lines.join(' ')
+ document.querySelector('section').append(panel)
+ return b
+})
+function select(){
+ const index=chapters.findLastIndex(c=>c.time<=video.currentTime)
+ buttons.forEach((b,i)=>b.setAttribute('aria-current',i===index))
+}
+video.ontimeupdate=select
+select()
+</script></html>
